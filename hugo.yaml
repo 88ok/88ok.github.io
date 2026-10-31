@@ -129,6 +129,10 @@ params:
   # 只索引标题/描述/摘要，减小搜索包体积（内容页仍可通过摘要命中）
   offline_search_index: summary
   offline_search_max_results: 10
+  # PlantUML：v1.4.0 起无 endpoint 即本地渲染（主题内置浏览器端脚本，无需服务端）。
+  # 在文章中用 ```plantuml 代码块即可出图。
+  plantuml:
+    enable: true
   # 留空以移除主题默认的 "Powered by Oink" 页脚中心文案
   footer_center_info: ""
   copyright:
