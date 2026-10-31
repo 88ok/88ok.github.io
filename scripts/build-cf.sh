@@ -12,8 +12,8 @@
 # Output directory in CF:  public
 set -euo pipefail
 
-GO_VERSION=1.23.4
-HUGO_VERSION=0.165.0
+GO_VERSION=1.27.3
+HUGO_VERSION=0.168.0
 
 echo ">> Installing Go ${GO_VERSION}"
 curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go.tgz

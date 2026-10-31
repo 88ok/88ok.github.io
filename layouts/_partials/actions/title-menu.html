@@ -4,8 +4,8 @@
      `action: copy_link`, `action: print`) and configurable `target`/`rel`
      instead of always opening in a new tab.
 
-     Kept in sync with Oink v1.1.0, which adds the `indexToggle` blog view
-     switch and renders action icons from actions/context.html (`$byID.*.icon`)
+     Kept in sync with Oink v1.4.0, which adds the `gallery` blog view icon
+     and renders action icons from actions/context.html (`$byID.*.icon`)
      instead of the reduced shell/icon.html catalog. */}}
 
 {{ $p := . -}}
@@ -37,8 +37,8 @@
   data-td-t-copied="{{ T "ui_copy_success" }}" data-td-t-copy-error="{{ T "ui_copy_error" }}">
   {{- $hasPrimary := or $feedURL $markdownURL }}
   <div class="td-page-actions__group">
-    {{- /* Blog list view switch (list / cards / table); hidden until the
-           runtime can honor it. Added in Oink v1.1.0. */ -}}
+    {{- /* Blog list view switch (list / cards / table / gallery); hidden until the
+           runtime can honor it. Added in Oink v1.1.0; gallery icon in v1.4.0. */ -}}
     {{- if $indexToggle }}
     <button type="button" class="td-page-actions__primary td-page-actions__form" hidden
       data-td-blog-index-toggle
@@ -46,6 +46,7 @@
       <span class="td-page-actions__icon td-page-actions__icon--form-list"><i class="fa-solid fa-list" aria-hidden="true"></i></span>
       <span class="td-page-actions__icon td-page-actions__icon--form-cards"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i></span>
       <span class="td-page-actions__icon td-page-actions__icon--form-table"><i class="fa-solid fa-table-list" aria-hidden="true"></i></span>
+      <span class="td-page-actions__icon td-page-actions__icon--form-gallery"><i class="fa-solid fa-images" aria-hidden="true"></i></span>
     </button>
     {{- end }}
     {{- if $feedURL }}
