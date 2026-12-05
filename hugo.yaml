@@ -126,8 +126,10 @@ markup:
 
 params:
   offline_search: true
-  # 只索引标题/描述/摘要，减小搜索包体积（内容页仍可通过摘要命中）
-  offline_search_index: summary
+  # Oink v1.6.0 起本地搜索换成 BM25 扫描引擎：支持无空格中文检索、字段锚点，
+  # 内容索引超过 2 MiB 会自动拆分为元数据 + 正文两个文件，按需加载；
+  # 因此改回 content 全文索引，搜索包体积不再需要靠摘要模式压。
+  offline_search_index: content
   offline_search_max_results: 10
   # PlantUML：v1.4.0 起无 endpoint 即本地渲染（主题内置浏览器端脚本，无需服务端）。
   # 在文章中用 ```plantuml 代码块即可出图。
@@ -176,12 +178,12 @@ params:
       inputposition: top
       theme: auto
   ui:
-    # v1.2.0 起主题提供四套视觉风格：paper（默认）/ slate / ink / terminal。
-    # 显式声明，避免将来主题改默认值时站点外观意外变化。
+    # v1.8.0 起共六套视觉风格：paper（站点默认）/ slate / github / ink /
+    # news / terminal。显式声明，避免主题改默认值时站点外观意外变化。
     preset: paper
-    # 是否开放「视觉风格」切换：true 仅开放稳定的 paper + slate 两套；
-    # 显式列表可一次性放出全部四套（ink / terminal 为实验性风格）：
-    preset_menu: [paper, slate, ink, terminal]
+    # 外观菜单开放全部六套；github / ink / news / terminal 为实验性风格，
+    # 由读者自行切换，不影响站点默认外观（列表必须包含 preset）。
+    preset_menu: [paper, slate, github, ink, news, terminal]
     dark_mode:
       enable: true
       show_menu: true
@@ -192,6 +194,11 @@ params:
     # 运行时由 JS 生成的链接不参与计算。开启后建议保持链接写法为根相对路径，
     # 否则跨语言页面的归属判断会失效。
     backlinks: true
+    # 双语对照阅读（Oink v1.5.0 新增）：有译文的文章会在页面操作区出现
+    # 「打开双语对照」按钮，按需加载同源译文并按显式标题锚点同步滚动，
+    # 不调用任何翻译服务。本站中英文章路径成对，故开启；
+    # 若部署环境设置 frame-src / X-Frame-Options 禁止同源 iframe，需先放行。
+    compare: true
     # 页面操作菜单：增加分享到微博、微信（二维码）、本页二维码、打印
     page_context_menu:
       enable: true
@@ -225,6 +232,8 @@ params:
 
 # ── 内容扩展约定（新增即自动套用当前样式，无需改代码）──────────────
 # · 新增文章：在任意专栏/博客目录下加 .md 文件即可，标签/分类见 front matter。
+# · Oink v1.8.0 新功能示例：content/blog/oink-v18-features.md（中英对照），
+#   演示时间线、更新日志标题、Social 引文、音视频卡片、双语对照与快捷键。
 # · 图片（/plog，不进菜单，Oink v1.3.0 原生 Expo 相册）：一个文件夹
 #   就是一个相册——content/plog/<名字>/ 下放 index.md 与 images/ 照片目录
 #   （可用 `hugo new content plog/<名字>/index.md` 生成骨架）。front matter
@@ -258,8 +267,7 @@ module:
   imports:
     - path: github.com/pgsty/oink
   hugoVersion:
-    extended: true
-    # Oink v1.4.0 起最低要求 0.168.0。Hugo ≥0.168 构建会带一条上游 LibSass
-    # 弃用警告，属预期行为——禁止 --panicOnWarning（官方升级指南明确要求），
-    # 严格校验由 scripts/build.sh 的警告白名单过滤实现。
-    min: 0.168.0
+    # Oink v1.6.0 起样式改为纯 CSS，不再编译 Sass：任何 Hugo 版本（含标准版）
+    # ≥0.170.0 均可构建，无需 Extended / 外部编译器。
+    extended: false
+    min: 0.170.0

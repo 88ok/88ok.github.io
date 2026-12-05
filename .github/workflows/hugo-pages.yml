@@ -21,17 +21,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Oink v1.8.0 的 go.mod 要求 Go 1.27.4；Hugo 0.170+ 任意版本均可构建
+      # （纯 CSS，无需 Extended）。
       - name: Setup Go (Hugo Modules 需要)
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26'
+          go-version: '1.27.4'
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: '0.165.0'
-          extended: true
+          hugo-version: '0.171.0'
+          extended: false
       - name: Build
-        run: hugo --gc --minify
+        run: bash scripts/build.sh
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

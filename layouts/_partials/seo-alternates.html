@@ -1,5 +1,6 @@
 {{/* 覆盖主题 seo-alternates：canonical 与 hreflang 改用根相对路径，
-     避免把 github.io 烤进 <head>，多域名部署时每个域名各自为 canonical。 */ -}}
+     避免把 github.io 烤进 <head>，多域名部署时每个域名各自为 canonical。
+     v1.8.0 复核：language-targets.html 仍提供根相对的 .url 字段。 */ -}}
 {{- $targets := where (partialCached "language-targets.html" . .Site.BaseURL .RelPermalink .Site.Language.Lang) "translated" true -}}
 {{- $canonical := .RelPermalink -}}
 {{- if and (eq (.Store.Get "tdOutputFormat") "html") (.Store.Get "tdBlogPaginated") -}}

@@ -1,7 +1,7 @@
 /**
  * 让右栏的「分类」「标签」两组在任何断点下都默认展开。
  *
- * 背景（Oink v1.3.2）：
+ * 背景（Oink v1.8.0 复核，机制自 v1.3.2 起未变）：
  *   主题的 assets/js/docs-shell.js → initAsideRelocate() 在 <1200px 时把
  *   [data-td-shell-aside] 整个搬进侧栏抽屉的 [data-td-shell-aside-slot]，并调用
  *   setGroups(isWide)：
@@ -19,8 +19,8 @@
  * 若主题已完成初始化（分组已被折叠），这里再补一次 OinkSidebar.setExpanded()
  * 把已折叠的组重新打开；两处都做，脚本先后顺序变化时也不会失效。
  *
- * 耦合提示：data-td-shell-aside-keep-open 是主题私有属性，升级 Oink 时需复核
- * 该属性是否仍被 setGroups() 识别（v1.3.2 核对无误）。
+ * 耦合提示：data-td-shell-aside-keep-open 是主题私有属性；v1.8.0 的
+ * docs-shell.js setGroups() 仍识别它（选择器在 assets/js/docs-shell.js）。
  */
 (function () {
   'use strict';

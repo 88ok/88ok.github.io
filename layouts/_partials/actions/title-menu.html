@@ -1,12 +1,11 @@
 {{/* cSpell:ignore querify subdir */ -}}
-{{/* Page actions: a split button in the breadcrumb row. Overrides the theme
-     partial to support custom links with an optional `action` field (e.g.
-     `action: copy_link`, `action: print`) and configurable `target`/`rel`
-     instead of always opening in a new tab.
+{{/* Page actions: a split button in the breadcrumb row.
 
-     Kept in sync with Oink v1.4.0, which adds the `gallery` blog view icon
-     and renders action icons from actions/context.html (`$byID.*.icon`)
-     instead of the reduced shell/icon.html catalog. */}}
+     Rebased on Oink v1.8.0 (compare/entry.html, compare/page-key.html cache
+     key, keyboard-shortcut attributes and URL validation). Site-specific
+     extension: page_context_menu.links may use an `action:` field to trigger a
+     built-in action as a button (copy_link / print), and url links may set
+     target/rel plus the {current_url} placeholder for domain-agnostic sharing. */}}
 
 {{ $p := . -}}
 {{ $feedURL := "" -}}
@@ -19,17 +18,78 @@
 {{ if $p.File -}}
 {{ if not (in (slice "term" "taxonomy") $p.Kind) -}}
 {{ $outputFormat := lower ($p.Store.Get "tdOutputFormat" | default "html") -}}
-{{ $actionContext := partialCached "actions/context.html" $p $p.Site.BaseURL $p.Site.Language.Lang $p.RelPermalink $outputFormat -}}
+{{ $actionContext := partialCached "actions/context.html" $p $p.Site.BaseURL $p.Site.Language.Lang (partial "compare/page-key.html" $p) $outputFormat -}}
+{{ partial "compare/entry.html" $p -}}
 {{ if $actionContext.pagePlacement -}}
 {{ $assistantLinks := $actionContext.assistantLinks -}}
 {{ $actionURLs := $actionContext.urls -}}
 {{ $markdownURL := $actionURLs.markdown -}}
 {{ $byID := $actionContext.byId -}}
+{{ $hasNative := or $actionURLs.edit $actionURLs.createChild $actionURLs.createIssue $actionURLs.createProjectIssue $actionURLs.printSection -}}
 {{ $customLinks := slice -}}
 {{ with $p.Site.Params.ui.page_context_menu -}}
   {{ if reflect.IsMap . -}}
-    {{ with .links -}}
-      {{ if reflect.IsSlice . -}}{{ $customLinks = . }}{{ end -}}
+    {{ $rawLinks := .links -}}
+    {{ if and $rawLinks (not (reflect.IsSlice $rawLinks)) -}}
+      {{ warnf "params.ui.page_context_menu.links must be an array of link maps; got %v; ignoring it" $rawLinks -}}
+      {{ $rawLinks = slice -}}
+    {{ end -}}
+    {{ range (cond (reflect.IsSlice $rawLinks) $rawLinks slice) -}}
+      {{ if not (reflect.IsMap .) -}}
+        {{ warnf "params.ui.page_context_menu.links entries must be maps with name and url/action; got %v; skipping it" . -}}
+        {{ continue -}}
+      {{ end -}}
+      {{ if ne (printf "%T" .name) "string" -}}
+        {{ warnf "params.ui.page_context_menu.links entry name must be a string; got %v; skipping it" (.name | default "") -}}
+        {{ continue -}}
+      {{ end -}}
+      {{ $name := strings.TrimSpace .name -}}
+      {{ if not $name -}}
+        {{ warnf "params.ui.page_context_menu.links entry needs a non-empty name; skipping it" -}}
+        {{ continue -}}
+      {{ end -}}
+      {{ $action := .action | default "" -}}
+      {{ $url := .url | default "" -}}
+      {{ if ne (printf "%T" $action) "string" -}}
+        {{ warnf "params.ui.page_context_menu.links entry %q action must be a string; skipping it" $name -}}
+        {{ continue -}}
+      {{ end -}}
+      {{ if ne (printf "%T" $url) "string" -}}
+        {{ warnf "params.ui.page_context_menu.links entry %q url must be a string; skipping it" $name -}}
+        {{ continue -}}
+      {{ end -}}
+      {{ if not (or $action $url) -}}
+        {{ warnf "params.ui.page_context_menu.links entry %q needs url or action; skipping it" $name -}}
+        {{ continue -}}
+      {{ end -}}
+      {{ if $action -}}
+        {{/* Site extension: an action renders as a button, using the theme's
+             own icon catalog when the config does not name one. */ -}}
+        {{ $meta := dict -}}
+        {{ with index $byID $action }}{{ $meta = . }}{{ end -}}
+        {{ $icon := .icon | default (index $meta "icon") | default "fa-solid fa-bolt" -}}
+        {{ $customLinks = $customLinks | append (dict "name" $name "action" $action "icon" $icon) -}}
+      {{ else -}}
+        {{ $dynamicShare := strings.Contains $url "{current_url}" -}}
+        {{ $filled := $url -}}
+        {{ if $dynamicShare -}}
+          {{/* {current_url} is rewritten to the live origin by hooks/body-end.html;
+               resolve it to a root-relative path here so URL validation passes. */ -}}
+          {{ $filled = replace $filled "{current_url}" $p.RelPermalink -}}
+          {{ $filled = replace $filled "{title}" ($p.Title | urlquery) -}}
+        {{ else -}}
+          {{ $filled = partial "url-template.html" (dict "template" $url "values" (dict
+            "url" $p.Permalink "title" $p.Title "markdown_url" $markdownURL)) -}}
+        {{ end -}}
+        {{ $validated := partial "content/url.html" (dict
+          "label" "params.ui.page_context_menu.links" "parameter" (printf "link %q url" $name)
+          "position" "site configuration" "value" $filled "kind" "link") -}}
+        {{ if not $validated.valid }}{{ continue }}{{ end -}}
+        {{ $customLinks = $customLinks | append (dict
+          "name" $name "icon" .icon "href" $validated.href
+          "target" (.target | default "_blank") "rel" (.rel | default "noopener noreferrer")
+          "dynamic" $dynamicShare) -}}
+      {{ end -}}
     {{ end -}}
   {{ end -}}
 {{ end -}}
@@ -37,11 +97,13 @@
   data-td-t-copied="{{ T "ui_copy_success" }}" data-td-t-copy-error="{{ T "ui_copy_error" }}">
   {{- $hasPrimary := or $feedURL $markdownURL }}
   <div class="td-page-actions__group">
-    {{- /* Blog list view switch (list / cards / table / gallery); hidden until the
-           runtime can honor it. Added in Oink v1.1.0; gallery icon in v1.4.0. */ -}}
+    {{- /* Hidden until the runtime can honor the index switch. */ -}}
     {{- if $indexToggle }}
+    {{- $p.Store.Set "hasBlogIndexToggle" true -}}
+    {{- $keyboardNav := ne (partial "ui-param.html" (dict "page" $p "key" "keyboard_nav")) false -}}
     <button type="button" class="td-page-actions__primary td-page-actions__form" hidden
       data-td-blog-index-toggle
+      {{- if $keyboardNav }} data-td-page-shortcut aria-keyshortcuts="L"{{ end }}
       title="{{ T "ui_blog_index_toggle" }}" aria-label="{{ T "ui_blog_index_toggle" }}">
       <span class="td-page-actions__icon td-page-actions__icon--form-list"><i class="fa-solid fa-list" aria-hidden="true"></i></span>
       <span class="td-page-actions__icon td-page-actions__icon--form-cards"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i></span>
@@ -96,10 +158,8 @@
       <i class="{{ $byID.view_history.icon }}" aria-hidden="true"></i><span>{{ T "ui_view_history" }}</span>
     </a></li>
     {{- end }}
-    {{- /* Acting half: change or produce something. The separator only appears
-           when there is a native action above it, so a menu that carries site
-           links alone does not open with a rule. */ -}}
-    {{- $hasNative := or $actionURLs.edit $actionURLs.createChild $actionURLs.createIssue $actionURLs.createProjectIssue $actionURLs.printSection -}}
+    {{- /* Acting half: native actions first, then site links. The separator
+         only appears when native actions precede the custom links. */ -}}
     {{- if $hasNative }}
     <li class="td-page-actions__separator" role="separator"></li>
     {{- end }}
@@ -128,38 +188,19 @@
       <i class="{{ $byID.print_section.icon }}" aria-hidden="true"></i><span>{{ T "print_entire_section" }}</span>
     </a></li>
     {{- end }}
-    {{- /* Site-specific custom actions, e.g. share/print/copy-link.
-           Two shapes: `action:` renders a built-in page action as a button
-           (no navigation), otherwise `url:` renders a link. `url:` may use
-           `{current_url}` / `{title}`, filled from the current page at build
-           time and rewritten to window.location by the share hook at runtime. */ -}}
     {{- with $customLinks }}
     {{- if $hasNative }}<li class="td-page-actions__separator" role="separator"></li>{{ end }}
     {{- range . -}}
-      {{- $hasAction := and (isset . "action") (ne .action "") -}}
-      {{- if $hasAction }}
-        {{- $icon := .icon | default (index $byID .action "icon") | default "fa-solid fa-bolt" -}}
+      {{- if .action -}}
     <li><button type="button" class="td-page-actions__item" data-td-action="{{ .action }}">
-      <i class="{{ $icon }}" aria-hidden="true"></i><span>{{ .name }}</span>
+      <i class="{{ .icon }}" aria-hidden="true"></i><span>{{ .name }}</span>
     </button></li>
-      {{- else }}
-        {{- $templateURL := .url -}}
-        {{- $dynamicShare := strings.Contains $templateURL "{current_url}" -}}
-        {{- $url := "" -}}
-        {{- if $dynamicShare -}}
-          {{- $url = replace $templateURL "{current_url}" $p.RelPermalink -}}
-          {{- $url = replace $url "{title}" ($p.Title | urlquery) -}}
-        {{- else -}}
-          {{- $url = partial "url-template.html" (dict "template" .url "values" (dict
-            "url" $p.Permalink "title" $p.Title "markdown_url" $markdownURL)) -}}
-        {{- end -}}
-        {{- $target := .target | default "_blank" -}}
-        {{- $rel := .rel | default "noopener noreferrer" -}}
-    <li><a class="td-page-actions__item" href="{{ $url | safeURL }}" target="{{ $target }}" rel="{{ $rel }}"{{ if $dynamicShare }} data-td-share-dynamic{{ end }}>
+      {{- else -}}
+    <li><a class="td-page-actions__item" href="{{ .href | safeURL }}" target="{{ .target }}" rel="{{ .rel }}"{{ if .dynamic }} data-td-share-dynamic{{ end }}>
       {{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i>{{ else }}{{ partialCached "shell/icon.html" "external-link" "external-link" }}{{ end }}<span>{{ .name }}</span>
     </a></li>
-      {{- end }}
-    {{- end }}
+      {{- end -}}
+    {{- end -}}
     {{- end }}
   </ul>
   <span class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-td-page-context-status></span>
