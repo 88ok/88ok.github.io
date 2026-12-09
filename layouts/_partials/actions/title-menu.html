@@ -1,11 +1,12 @@
 {{/* cSpell:ignore querify subdir */ -}}
 {{/* Page actions: a split button in the breadcrumb row.
 
-     Rebased on Oink v1.8.0 (compare/entry.html, compare/page-key.html cache
-     key, keyboard-shortcut attributes and URL validation). Site-specific
-     extension: page_context_menu.links may use an `action:` field to trigger a
-     built-in action as a button (copy_link / print), and url links may set
-     target/rel plus the {current_url} placeholder for domain-agnostic sharing. */}}
+     Rebased on Oink v1.9.0 (version/role cache dimensions, role filtering,
+     content/url.html linkAttr, copy_version_link and keyboard-enabled).
+     Site-specific extension: page_context_menu.links may use an `action:` field
+     to trigger a built-in action as a button (copy_link / print), and url links
+     may set target/rel plus the {current_url} placeholder for domain-agnostic
+     sharing. */}}
 
 {{ $p := . -}}
 {{ $feedURL := "" -}}
@@ -18,15 +19,15 @@
 {{ if $p.File -}}
 {{ if not (in (slice "term" "taxonomy") $p.Kind) -}}
 {{ $outputFormat := lower ($p.Store.Get "tdOutputFormat" | default "html") -}}
-{{ $actionContext := partialCached "actions/context.html" $p $p.Site.BaseURL $p.Site.Language.Lang (partial "compare/page-key.html" $p) $outputFormat -}}
+{{ $actionContext := partialCached "actions/context.html" $p $p.Site.BaseURL $p.Site.Language.Lang $p.Site.Version.Name $p.Site.Role.Name (partial "compare/page-key.html" $p) $outputFormat -}}
 {{ partial "compare/entry.html" $p -}}
 {{ if $actionContext.pagePlacement -}}
 {{ $assistantLinks := $actionContext.assistantLinks -}}
 {{ $actionURLs := $actionContext.urls -}}
 {{ $markdownURL := $actionURLs.markdown -}}
 {{ $byID := $actionContext.byId -}}
-{{ $hasNative := or $actionURLs.edit $actionURLs.createChild $actionURLs.createIssue $actionURLs.createProjectIssue $actionURLs.printSection -}}
 {{ $customLinks := slice -}}
+{{ $roleIdx := partialCached "content/role-index.html" $p.Site $p.Site.BaseURL $p.Site.Language.Lang -}}
 {{ with $p.Site.Params.ui.page_context_menu -}}
   {{ if reflect.IsMap . -}}
     {{ $rawLinks := .links -}}
@@ -62,6 +63,10 @@
         {{ warnf "params.ui.page_context_menu.links entry %q needs url or action; skipping it" $name -}}
         {{ continue -}}
       {{ end -}}
+      {{ if isset . "roles" -}}
+        {{ $roleCheck := partial "content/role-allows.html" (dict "entry" . "defined" $roleIdx.order "current" $p.Site.Role.Name "where" (printf "params.ui.page_context_menu.links entry %q" $name)) -}}
+        {{ if not $roleCheck.allowed }}{{ continue }}{{ end -}}
+      {{ end -}}
       {{ if $action -}}
         {{/* Site extension: an action renders as a button, using the theme's
              own icon catalog when the config does not name one. */ -}}
@@ -82,25 +87,29 @@
             "url" $p.Permalink "title" $p.Title "markdown_url" $markdownURL)) -}}
         {{ end -}}
         {{ $validated := partial "content/url.html" (dict
-          "label" "params.ui.page_context_menu.links" "parameter" (printf "link %q url" $name)
-          "position" "site configuration" "value" $filled "kind" "link") -}}
+          "page" $p "label" "params.ui.page_context_menu.links" "parameter" (printf "link %q url" $name)
+          "position" "site configuration" "where" "params.ui.page_context_menu.links" "shown" .url
+          "value" $filled "kind" "link" "root" true) -}}
         {{ if not $validated.valid }}{{ continue }}{{ end -}}
         {{ $customLinks = $customLinks | append (dict
-          "name" $name "icon" .icon "href" $validated.href
+          "name" $name "icon" .icon "href" $validated.href "linkAttr" $validated.linkAttr
           "target" (.target | default "_blank") "rel" (.rel | default "noopener noreferrer")
           "dynamic" $dynamicShare) -}}
       {{ end -}}
     {{ end -}}
   {{ end -}}
 {{ end -}}
+{{ $reading := or $markdownURL $byID.copy_version_link $assistantLinks $actionURLs.history -}}
+{{ $editing := or $actionURLs.edit $actionURLs.createChild $actionURLs.createIssue $actionURLs.createProjectIssue $actionURLs.printSection -}}
+{{ $hasMenu := or $reading $editing $customLinks -}}
+{{ if or $hasMenu $feedURL $indexToggle -}}
 <div class="td-page-actions d-print-none" data-td-page-actions data-td-page-context
   data-td-t-copied="{{ T "ui_copy_success" }}" data-td-t-copy-error="{{ T "ui_copy_error" }}">
   {{- $hasPrimary := or $feedURL $markdownURL }}
   <div class="td-page-actions__group">
     {{- /* Hidden until the runtime can honor the index switch. */ -}}
     {{- if $indexToggle }}
-    {{- $p.Store.Set "hasBlogIndexToggle" true -}}
-    {{- $keyboardNav := ne (partial "ui-param.html" (dict "page" $p "key" "keyboard_nav")) false -}}
+    {{- $keyboardNav := partial "shell/keyboard-enabled.html" $p -}}
     <button type="button" class="td-page-actions__primary td-page-actions__form" hidden
       data-td-blog-index-toggle
       {{- if $keyboardNav }} data-td-page-shortcut aria-keyshortcuts="L"{{ end }}
@@ -122,13 +131,16 @@
       <span class="td-page-actions__icon td-page-actions__icon--done">{{ partialCached "shell/icon.html" "check" "check" }}</span>
     </button>
     {{- end }}{{ end }}
+    {{- if $hasMenu }}
     <button type="button" class="td-page-actions__toggle{{ if not $hasPrimary }} td-page-actions__toggle--solo{{ end }}"
       data-td-page-actions-toggle aria-expanded="false" aria-controls="td-page-actions-menu"
       {{ if $hasPrimary }}title="{{ T "ui_page_actions" }}" {{ end }}aria-label="{{ T "ui_page_actions" }}">
       {{- if not $hasPrimary }}<span>{{ T "ui_page_actions" }}</span>{{ end -}}
       {{ partialCached "shell/icon.html" "chevron-down" "chevron-down" }}
     </button>
+    {{- end }}
   </div>
+  {{- if $hasMenu }}
   <ul class="td-page-actions__menu" id="td-page-actions-menu" data-td-page-actions-menu
     aria-label="{{ T "ui_page_actions" }}">
     {{- /* Reading half: take the content somewhere else. The RSS variant only
@@ -136,6 +148,12 @@
     {{- with $markdownURL }}
     <li><button type="button" class="td-page-actions__item" data-td-action="copy_markdown" data-td-url="{{ . }}">
       <i class="{{ $byID.copy_markdown.icon }}" aria-hidden="true"></i><span>{{ T "ui_copy_markdown" }}</span>
+    </button></li>
+    {{- end }}
+    {{- with index $byID "copy_version_link" }}
+    <li><button type="button" class="td-page-actions__item" data-td-action="copy_version_link" data-td-url="{{ .url }}"
+      data-td-t-copied="{{ T "ui_copy_link_success" }}" data-td-t-copy-error="{{ T "ui_copy_link_error" }}">
+      <i class="{{ .icon }}" aria-hidden="true"></i><span data-td-page-copy-label>{{ .title }}</span>
     </button></li>
     {{- end }}
     {{- if $assistantLinks }}
@@ -158,9 +176,8 @@
       <i class="{{ $byID.view_history.icon }}" aria-hidden="true"></i><span>{{ T "ui_view_history" }}</span>
     </a></li>
     {{- end }}
-    {{- /* Acting half: native actions first, then site links. The separator
-         only appears when native actions precede the custom links. */ -}}
-    {{- if $hasNative }}
+    {{- /* Acting half: change or produce something. */ -}}
+    {{- if and $reading $editing }}
     <li class="td-page-actions__separator" role="separator"></li>
     {{- end }}
     {{- with $actionURLs.edit }}
@@ -189,22 +206,26 @@
     </a></li>
     {{- end }}
     {{- with $customLinks }}
-    {{- if $hasNative }}<li class="td-page-actions__separator" role="separator"></li>{{ end }}
+    {{- if or $reading $editing }}
+    <li class="td-page-actions__separator" role="separator"></li>
+    {{- end }}
     {{- range . -}}
       {{- if .action -}}
     <li><button type="button" class="td-page-actions__item" data-td-action="{{ .action }}">
       <i class="{{ .icon }}" aria-hidden="true"></i><span>{{ .name }}</span>
     </button></li>
       {{- else -}}
-    <li><a class="td-page-actions__item" href="{{ .href | safeURL }}" target="{{ .target }}" rel="{{ .rel }}"{{ if .dynamic }} data-td-share-dynamic{{ end }}>
+    <li><a class="td-page-actions__item" href="{{ .href }}"{{ with .linkAttr }}{{ . }}{{ end }} target="{{ .target }}" rel="{{ .rel }}"{{ if .dynamic }} data-td-share-dynamic{{ end }}>
       {{ with .icon }}<i class="{{ . }}" aria-hidden="true"></i>{{ else }}{{ partialCached "shell/icon.html" "external-link" "external-link" }}{{ end }}<span>{{ .name }}</span>
     </a></li>
       {{- end -}}
     {{- end -}}
     {{- end }}
   </ul>
+  {{- end }}
   <span class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-td-page-context-status></span>
 </div>
+{{ end -}}
 {{ end -}}
 {{ end -}}
 {{ end -}}

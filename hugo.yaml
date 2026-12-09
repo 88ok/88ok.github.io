@@ -196,7 +196,8 @@ params:
     backlinks: true
     # 双语对照阅读（Oink v1.5.0 新增）：有译文的文章会在页面操作区出现
     # 「打开双语对照」按钮，按需加载同源译文并按显式标题锚点同步滚动，
-    # 不调用任何翻译服务。本站中英文章路径成对，故开启；
+    # 不调用任何翻译服务。v1.9.0 起 B 对比译文、V 对比版本（本站单版本无目标）。
+    # 本站中英文章路径成对，故开启；
     # 若部署环境设置 frame-src / X-Frame-Options 禁止同源 iframe，需先放行。
     compare: true
     # 页面操作菜单：增加分享到微博、微信（二维码）、本页二维码、打印
@@ -232,8 +233,8 @@ params:
 
 # ── 内容扩展约定（新增即自动套用当前样式，无需改代码）──────────────
 # · 新增文章：在任意专栏/博客目录下加 .md 文件即可，标签/分类见 front matter。
-# · Oink v1.8.0 新功能示例：content/blog/oink-v18-features.md（中英对照），
-#   演示时间线、更新日志标题、Social 引文、音视频卡片、双语对照与快捷键。
+# · Oink v1.8/v1.9 新功能示例：content/blog/oink-v18-features.md（中英对照），
+#   演示时间线、更新日志标题、Social 引文、音视频卡片、双语/版本对照与快捷键。
 # · 图片（/plog，不进菜单，Oink v1.3.0 原生 Expo 相册）：一个文件夹
 #   就是一个相册——content/plog/<名字>/ 下放 index.md 与 images/ 照片目录
 #   （可用 `hugo new content plog/<名字>/index.md` 生成骨架）。front matter

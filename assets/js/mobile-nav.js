@@ -1,7 +1,7 @@
 /**
  * mobile-nav.js — 手机端「左树 / 右目录」双抽屉。
  *
- * 背景：Oink 在 <1200px 时由 docs-shell.js 的 initAsideRelocate() 把右栏内容（v1.8.0 复核：搬运逻辑与 DOM 插槽未变）
+ * 背景：Oink 在 <1200px 时由 docs-shell.js 的 initAsideRelocate() 把右栏内容（v1.9.0 复核：搬运逻辑与 DOM 插槽未变）
  * （[data-td-shell-aside]：本页目录、反链、标签云）塞进左侧抽屉的
  * [data-td-shell-aside-slot] 插槽。于是手机上只有一个抽屉，文章树和目录混在
  * 一起，顶栏也只有一个汉堡按钮 —— 这是本次改造要拆开的东西。
