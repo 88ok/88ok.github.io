@@ -178,6 +178,11 @@ params:
       inputposition: top
       theme: auto
   ui:
+    # v1.9.1 起 language_suggest / version_banner 默认由开改为关。本站自
+    # v1.9.0 起依赖「本页也有译文版」的顶部提示（双语文章成对），显式保留
+    # true；本站为单版本站点、无归档版本，version_banner 保持关闭即可。
+    language_suggest: true
+    version_banner: false
     # v1.8.0 起共六套视觉风格：paper（站点默认）/ slate / github / ink /
     # news / terminal。显式声明，避免主题改默认值时站点外观意外变化。
     preset: paper

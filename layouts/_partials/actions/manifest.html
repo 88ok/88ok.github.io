@@ -3,7 +3,7 @@
        entries when github_repo is not configured, and also drops disabled
        assistant links (ChatGPT/Claude).
 
-       Rebased on Oink v1.9.0: the context cache key now carries version and
+       Rebased on Oink v1.9.1: the context cache key now carries version and
        role dimensions, and home comes from content/reader-home.html. */ -}}
 {{- $outputFormat := lower (.Store.Get "tdOutputFormat" | default "html") -}}
 {{- $context := partialCached "actions/context.html" . .Site.BaseURL .Site.Language.Lang .Site.Version.Name .Site.Role.Name (partial "compare/page-key.html" .) $outputFormat -}}

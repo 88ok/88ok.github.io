@@ -1,7 +1,7 @@
 {{/* cSpell:ignore querify subdir */ -}}
 {{/* Page actions: a split button in the breadcrumb row.
 
-     Rebased on Oink v1.9.0 (version/role cache dimensions, role filtering,
+     Rebased on Oink v1.9.1 (version/role cache dimensions, role filtering,
      content/url.html linkAttr, copy_version_link and keyboard-enabled).
      Site-specific extension: page_context_menu.links may use an `action:` field
      to trigger a built-in action as a button (copy_link / print), and url links
@@ -27,7 +27,7 @@
 {{ $markdownURL := $actionURLs.markdown -}}
 {{ $byID := $actionContext.byId -}}
 {{ $customLinks := slice -}}
-{{ $roleIdx := partialCached "content/role-index.html" $p.Site $p.Site.BaseURL $p.Site.Language.Lang -}}
+{{ $roleIdx := partialCached "content/role-index.html" $p.Site $p.Site.BaseURL $p.Site.Language.Lang $p.Site.Version.Name $p.Site.Role.Name -}}
 {{ with $p.Site.Params.ui.page_context_menu -}}
   {{ if reflect.IsMap . -}}
     {{ $rawLinks := .links -}}

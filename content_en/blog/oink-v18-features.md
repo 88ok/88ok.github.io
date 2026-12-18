@@ -1,12 +1,12 @@
 ---
-title: "What is new in Oink v1.9.0: timeline, duo view, version spaces and media controls"
-description: "This site has moved from Oink v1.4.0 to v1.9.0. The page itself is a working sample of the v1.7/v1.8/v1.9 timeline, changelog heading, social quote, audio and video cards, six visual presets, reading width, shortcuts, bilingual duo view and version spaces."
+title: "What is new in Oink v1.9.1: timeline, duo view, version spaces and media controls"
+description: "This site has moved from Oink v1.4.0 to v1.9.1. The page itself is a working sample of the v1.7/v1.8/v1.9 timeline, changelog heading, social quote, audio and video cards, six visual presets, reading width, shortcuts, bilingual duo view and version spaces."
 date: 2026-12-05
 tags: ["Oink", "Hugo", "Site engineering", "Feature sample"]
 weight: 0
 ---
 
-This site has moved from Oink v1.4.0 to v1.9.0. Every component below is rendered by the theme itself, with no extra plugin or front-end script. The earlier code-driven diagrams are covered by the PlantUML primer in the Chinese edition.
+This site has moved from Oink v1.4.0 to v1.9.1. Every component below is rendered by the theme itself, with no extra plugin or front-end script. The earlier code-driven diagrams are covered by the PlantUML primer in the Chinese edition.
 
 ## Timeline: the releases behind this upgrade {#timeline}
 
@@ -24,6 +24,9 @@ v1.8.0
 
 v1.9.0
 : Multiple manual versions and audience spaces in one build; B for translation duo view, V for version comparison; preferred-language translation hints, a local QR share control and unified SEO indexing state.
+
+v1.9.1
+: Fixes long footnotes and parent links; notices move above the navbar and Landing cards become clickable across their surface. Translation hints and version banners now default to off — this site explicitly keeps the former enabled.
 {.timeline}
 
 A timeline is a definition list plus a `{.timeline}` attribute line. The theme only adds the axis and marker column; print and Markdown output stay readable.
@@ -100,5 +103,6 @@ The share bar gained `qr`: add it to `params.share` to generate a QR code locall
 - CI moved to Go 1.27.4 and Hugo 0.171.0 standard edition, with builds going through `scripts/build.sh` for domain stripping and zero-warning checks.
 - The local search index moved from `summary` back to `content`; the BM25 engine splits the body into a second file once the index exceeds 2 MiB.
 - For v1.9.0 the action templates were rebased with version/role cache keys and the footer dock was updated. The old SEO override was removed: canonical, hreflang and x-default now come from the theme and are stripped of the build domain afterwards.
+- For v1.9.1 the `role-index` and footer targets cache keys were aligned with the new signatures; because translation hints now default off, the site sets `language_suggest: true` explicitly to keep its bilingual suggestion.
 
 > Build result after the upgrade: zero WARN, and a fully root-relative output that can be deployed to github.io, Cloudflare Pages or a custom domain as-is.

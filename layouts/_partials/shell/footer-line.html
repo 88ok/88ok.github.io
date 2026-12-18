@@ -1,4 +1,4 @@
-{{- /* Custom footer bottom bar (site rules since v1.3.2, rebased on Oink v1.9.0):
+{{- /* Custom footer bottom bar (site rules since v1.3.2, rebased on Oink v1.9.1):
        - Left: plain-text "Powered by Oink" (no hyperlink).
        - Center: copyright, CC BY 4.0 license, and ICP filing number.
        - Right: the theme's utility dock (role / language / version / appearance /
@@ -25,17 +25,17 @@
   <div class="td-shell-footline__copy">Powered by Oink</div>
   <div class="td-shell-footline__center">{{ $p.RenderString (dict "display" "inline") $centerText }}</div>
   <div class="td-shell-footline__right">
-    {{- /* v1.9.0 utility dock: role / language / version / theme / help.
+    {{- /* v1.9.1 utility dock: role / language / version / theme / help.
          The version and role selectors render nothing on this site. */ -}}
     {{ partial "navbar-role-selector.html" (dict "page" . "mode" "footer") }}
     {{ partial "language-selector.html" (dict "page" . "class" "td-shell-footline__language" "icon" "shell") }}
-    {{- if le (len (partialCached "language-targets.html" . .Site.BaseURL .Site.Version.Name .Site.Role.Name .RelPermalink .Site.Language.Lang)) 1 }}
+    {{- if le (len (partialCached "language-targets.html" . .Site.BaseURL .Site.Language.Lang .Site.Version.Name .Site.Role.Name .Path .RelPermalink)) 1 }}
       {{- with (partial "landing/alt-site.html" .) }}
     <a class="td-shell-iconbtn td-shell-footline__language" href="{{ .url }}" target="_blank" rel="noopener noreferrer"
       title="{{ .label }}" aria-label="{{ .label }}">{{ partialCached "shell/icon.html" "languages" "footer-alt-language" }}</a>
       {{- end }}
     {{- end }}
-    {{- if partialCached "content/version-targets.html" . .Site.BaseURL .Site.Version.Name .Site.Role.Name .RelPermalink }}
+    {{- if partialCached "content/version-targets.html" . .Site.BaseURL .Site.Language.Lang .Site.Version.Name .Site.Role.Name .Path .RelPermalink }}
     <div class="td-shell-footline__version">
       {{ partial "navbar-version-selector.html" (dict "page" . "dropup" true "iconOnly" true) }}
     </div>
