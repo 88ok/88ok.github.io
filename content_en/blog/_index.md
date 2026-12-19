@@ -6,7 +6,7 @@ type: blog
 icon: fa-solid fa-blog
 sidebar_root_for: self
 sidebar_root_link_self: true
-footer_style: slim
+footer_style: fat
 comments: false
 blog_index: cards
 navbar_autohide: false
@@ -16,7 +16,7 @@ cascade:
   theme_color_dark: '#a78bfa'
   type: blog
   navbar_autohide: false
-  footer_style: slim
+  footer_style: fat
   reading_time: true
   share: [copy]
   feedback: false

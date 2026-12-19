@@ -1,0 +1,34 @@
+# Fat footer (data/footer/<lang>.yaml): brand block plus four link columns.
+# English lives under /en/, so in-site links carry that prefix; only Oink and
+# GitHub are external. The bottom copyright line is rendered separately by
+# layouts/_partials/shell/footer-line.html.
+brand:
+  name: Zhuifeng Notes
+  tagline: '**Architecture · Banking · Data**'
+  slogan: From distributed cores to data governance — making complex systems clear
+columns:
+  - title: Content
+    links:
+      - { label: Home, url: /en/ }
+      - { label: Blog, url: /en/blog/ }
+      - { label: About, url: /en/about/ }
+  - title: Topics
+    links:
+      - { label: All topics, url: /en/columns/ }
+      - { label: Architecture, url: /en/columns/architecture/ }
+      - { label: Banking, url: /en/columns/banking/ }
+      - { label: Data, url: /en/columns/data/ }
+  - title: Tech Stack
+    links:
+      - { label: Overview, url: /en/tech/ }
+      - { label: Dubbo, url: /en/tech/dubbo/ }
+      - { label: MySQL, url: /en/tech/mysql/ }
+      - { label: Redis, url: /en/tech/redis/ }
+      - { label: Kafka, url: /en/tech/kafka/ }
+      - { label: ZooKeeper, url: /en/tech/zookeeper/ }
+  - title: Projects & More
+    links:
+      - { label: My projects, url: /en/projects/ }
+      - { label: Oink theme, url: 'https://oink.pgsty.com/', external: true }
+      - { label: GitHub repo, url: 'https://github.com/88ok/88ok.github.io', external: true }
+      - { label: Feature sample, url: /en/blog/oink-v18-features/ }

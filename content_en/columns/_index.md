@@ -13,7 +13,7 @@ cascade:
   theme_color: '#0e7490'
   theme_color_dark: '#22d3ee'
   navbar_autohide: false
-  footer_style: slim
+  footer_style: fat
   feedback: false
 ---
 

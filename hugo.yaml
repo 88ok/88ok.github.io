@@ -178,6 +178,9 @@ params:
       inputposition: top
       theme: auto
   ui:
+    # 胖页脚：品牌区 + 四列链接（数据在 data/footer/<lang>.yaml）。
+    # 各栏目 front matter 的 footer_style 与此处保持一致；改成 slim 则只留底部细条。
+    footer_style: fat
     # v1.9.1 起 language_suggest / version_banner 默认由开改为关。本站自
     # v1.9.0 起依赖「本页也有译文版」的顶部提示（双语文章成对），显式保留
     # true；本站为单版本站点、无归档版本，version_banner 保持关闭即可。

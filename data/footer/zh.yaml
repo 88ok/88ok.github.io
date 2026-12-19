@@ -1,0 +1,34 @@
+# 胖页脚（data/footer/<lang>.yaml）：左侧品牌区 + 右侧四列链接。
+# 中文为默认语言，站内链接无前缀；仅 Oink 与 GitHub 为外链。
+# 底部版权细条由 layouts/_partials/shell/footer-line.html 单独渲染。
+brand:
+  name: 追风笔记
+  tagline: '**架构 · 银行业务 · 数据**'
+  slogan: 从分布式核心到数据治理，把复杂系统讲清楚
+columns:
+  - title: 内容
+    links:
+      - { label: 首页, url: / }
+      - { label: 博客, url: /blog/ }
+      - { label: 图片, url: /plog/ }
+      - { label: 关于我, url: /about/ }
+  - title: 专题
+    links:
+      - { label: 专题列表, url: /columns/ }
+      - { label: 架构专栏, url: /columns/architecture/ }
+      - { label: 银行业务专栏, url: /columns/banking/ }
+      - { label: 数据专栏, url: /columns/data/ }
+  - title: 技术栈
+    links:
+      - { label: 技术总览, url: /tech/ }
+      - { label: Dubbo, url: /tech/dubbo/ }
+      - { label: MySQL, url: /tech/mysql/ }
+      - { label: Redis, url: /tech/redis/ }
+      - { label: Kafka, url: /tech/kafka/ }
+      - { label: ZooKeeper, url: /tech/zookeeper/ }
+  - title: 项目与生态
+    links:
+      - { label: 我的项目, url: /projects/ }
+      - { label: Oink 主题, url: 'https://oink.pgsty.com/zh/', external: true }
+      - { label: GitHub 源码, url: 'https://github.com/88ok/88ok.github.io', external: true }
+      - { label: 新功能示例, url: /blog/oink-v18-features/ }

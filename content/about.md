@@ -6,13 +6,13 @@ icon: fa-solid fa-user
 sidebar_enabled: false
 page_width: normal
 body_class: td-page-about
-footer_style: slim
+footer_style: fat
 comments: false
 feedback: false
 cascade:
   type: docs
   sidebar_enabled: false
-  footer_style: slim
+  footer_style: fat
   comments: false
   feedback: false
 ---
